@@ -1,0 +1,150 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KAVACH R.G.S</title>
+<meta name="claude:search" content="Kavach NMS OP Summary report. Load a section database and the Kavach log folder, pick a date range and read the Availability Report, Operational Availability and Mode Transitions &amp; Failures tables, copy cells or export to Excel.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef1f6;--card:#fff;--ink:#17202e;--mut:#667085;--line:#d5dbe6;--acc:#1f5eff;--accb:#e6eeff;--hdr1:#102a54;--hdr2:#1d4a8f;--hdrt:#fff;--th:#e9eef7;--ok:#12805c;--warn:#8a5a00;--row:#f7f9fc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--card:#171d27;--ink:#e6eaf0;--mut:#98a2b3;--line:#2a3340;--acc:#6b95ff;--accb:#1c2a4d;--hdr1:#0b1730;--hdr2:#173a73;--th:#202938;--ok:#4ad19b;--warn:#f0b44c;--row:#1b2230}}
+:root[data-theme="dark"]{--bg:#0f141b;--card:#171d27;--ink:#e6eaf0;--mut:#98a2b3;--line:#2a3340;--acc:#6b95ff;--accb:#1c2a4d;--hdr1:#0b1730;--hdr2:#173a73;--th:#202938;--ok:#4ad19b;--warn:#f0b44c;--row:#1b2230}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100%}
+button,select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--acc)}button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+header.top{background:linear-gradient(90deg,var(--hdr1),var(--hdr2));color:var(--hdrt);padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.brand{font-size:20px;letter-spacing:.5px;white-space:nowrap}.brand b{font-weight:800}.brand span{opacity:.85;font-weight:300;margin-left:6px}
+.tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:12px}.tools label{display:inline-flex;gap:5px;align-items:center}
+.tools button,.tools input,.tools select{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff;color-scheme:dark}
+.tools select option,.tools select optgroup{background:#fff;color:#17202e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tools select option{background:#171d27;color:#e6eaf0}}
+:root[data-theme="dark"] .tools select option{background:#171d27;color:#e6eaf0}
+select option{background:var(--card);color:var(--ink)}
+.tools button:hover{background:rgba(255,255,255,.25)}
+#dbname{opacity:.9;max-width:30ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#loaded{opacity:.9;max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav#tabs{display:flex;flex-wrap:wrap;gap:2px;background:var(--card);border-bottom:1px solid var(--line);padding:6px 10px 0}
+nav#tabs button{border-radius:6px 6px 0 0;border-bottom:0;background:var(--th);margin-bottom:-1px}
+nav#tabs button.on{background:var(--bg);border-color:var(--line);color:var(--acc);font-weight:600}
+nav#tabs small{margin-left:6px;color:var(--mut);font-size:10px}
+main{padding:10px 12px 16px}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px}
+.row label{display:inline-flex;gap:6px;align-items:center;color:var(--mut)}
+.range{margin-left:auto;color:var(--mut);font-variant-numeric:tabular-nums}
+.gridw{overflow:auto;max-height:calc(100vh - 330px);min-height:220px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th,td{padding:4px 9px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap;text-align:left;max-width:520px;overflow:hidden;text-overflow:ellipsis}
+thead th{position:sticky;top:0;background:var(--th);z-index:2;font-weight:600}
+thead tr.fr th{top:27px;padding:2px 3px;background:var(--card);z-index:2}
+thead tr.fr input{width:100%;min-width:56px;padding:2px 5px;font-size:11px}
+tbody tr:nth-child(even) td{background:var(--row)}
+th.fz,td.fz{position:sticky;left:0;z-index:3}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.pager{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px}
+.pager input[type=number]{width:70px}
+#status{margin-left:auto;color:var(--mut)}
+#pinfo{color:var(--mut)}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0;max-width:min(680px,94vw);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .hd{background:linear-gradient(90deg,var(--hdr1),var(--hdr2));color:#fff;padding:9px 14px;font-weight:600}
+dialog .bd{padding:12px 14px;max-height:70vh;overflow:auto}
+dialog .ft{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.grid2{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center}
+#sCols{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 10px;margin:6px 0 10px}
+.sub{color:var(--mut)}
+@media print{header.top,nav#tabs,.row,.pager,#status,dialog{display:none!important}
+ body::before{content:attr(data-pt);display:block;font-size:16px;font-weight:700;margin:0 0 8px}
+ .gridw{max-height:none;overflow:visible;border:0}thead tr.fr{display:none}th,td{max-width:none;white-space:normal;font-size:10px}}
+th{white-space:nowrap}th span{vertical-align:middle}
+#bd td{user-select:none;cursor:cell}#bd td.sel,#bd tr:nth-child(even) td.sel{background:rgba(59,130,246,.38)}
+th span{cursor:pointer}
+.fpop .fsort{flex-wrap:wrap;gap:4px 10px;justify-content:flex-start}
+th.ck,td.ck{width:30px;min-width:30px;text-align:center;padding:2px 6px}
+th .fb{border:0;background:transparent;padding:2px 3px;margin-left:6px;border-radius:4px;color:var(--acc);cursor:pointer;vertical-align:middle;line-height:0;opacity:.75}
+th .fb:hover{opacity:1;background:var(--accb)}th .fb.on{opacity:1;background:var(--acc);color:#fff}
+.fpop{position:fixed;z-index:60;width:270px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);padding:10px 12px;font-size:13px}
+.fpop a{color:var(--acc);cursor:pointer;user-select:none}.fpop a:hover{text-decoration:underline}
+.fpop .fr1,.fpop .fr2{display:flex;justify-content:space-between;margin:2px 2px 8px}.fpop .fr2{margin:10px 2px 2px}
+.fpop .fsr{display:flex;align-items:center;gap:8px;margin-bottom:6px;color:var(--acc)}.fpop .fsr input{flex:1;min-width:0}
+.fpop .fl{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+.fpop .fl label{display:flex;align-items:center;gap:7px;padding:2px 0;white-space:nowrap}
+.fpop .fn2{color:var(--mut);font-size:11px;margin-top:4px}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><b>KAVACH</b><span>R.G.S</span></div>
+ <div class="tools">
+  <button id="btnDb" title="Select the section's KAVACH_STATIONS .mdb">Database (.mdb)…</button><input id="mdb" type="file" accept=".mdb,.accdb" hidden>
+  <span id="dbname" title="Press Database (.mdb)… and pick the section's KAVACH_STATIONS database">Database: not loaded</span>
+  <button id="btnDir" title="Select the KAVACH_NMS_LOG folder that holds one sub-folder per day">Log folder…</button><input id="dir" type="file" webkitdirectory multiple hidden><button id="btnLive" title="Use this for a folder the server is still writing to (live logs). Files are re-read fresh each time you press Generate.">Live folder…</button>
+  <button id="btnFiles" title="Add individual .bin files">+ files</button><input id="in" type="file" accept=".bin" multiple hidden>
+  <span id="loaded">No log folder selected</span>
+  <select id="day" title="Jump to one day"><option value="">Pick day…</option></select>
+  <label>From <input id="from" type="datetime-local" step="1"></label>
+  <label>To <input id="to" type="datetime-local" step="1"></label>
+  <button id="btnSet">Report Settings</button><button id="btnHelp">Help</button><button id="th" title="Light / dark">◐</button>
+ </div>
+</header>
+<nav id="tabs"></nav>
+<main>
+ <section id="pr">
+  <div class="row">
+   <label><span id="stnLbl">Kavach Id/Code</span> <select id="stn"></select></label>
+   <button id="btnGen" class="p">Generate</button><button id="btnClr">Clear Filter</button>
+   <label>Search <input id="q" type="search" placeholder="text in info…"></label>
+   <span id="status"></span>
+  </div>
+  <div class="row" id="gsRow">
+    <label>This computer is Section <select id="gsSection"><option value="">choose…</option><option>A</option><option>B</option><option>C</option></select></label>
+    <label>Google Sheet web app URL <input id="gsUrl" type="url" size="30" placeholder="https://script.google.com/…/exec"></label>
+    <label>Key <input id="gsKey" type="password" size="10" autocomplete="new-password"></label>
+    <button id="gsMap">Column setter…</button>
+    <label>Every <input id="gsEvery" type="number" min="1" max="1440" step="1" value="20" style="width:5em"> min</label>
+    <button id="gsStart" class="p">▶ Start</button><button id="gsStop">■ Stop</button><button id="gsNow">Send now</button>
+    <span id="gsStatus" class="sub"></span>
+   </div>
+  <div class="row">
+   <label>Report Name : <select id="sheetSel"><option>-</option></select></label>
+   <button id="bCopy" title="Copy the selected cells (also Ctrl+C). Drag or Shift+click to select; double-click a row to select it; click a column title to select the column; Ctrl+A selects the page">Copy</button><button id="bCopyChk" title="Copy the rows whose check box is ticked (with headers)">Copy checked</button><button id="bCopyAll" title="Copy every row of this report (with headers) to the clipboard">Copy all rows</button><button id="bSave" title="Save every page of this report into one sheet">Save</button><button id="bSaveAll" title="Save every report of this tab, one sheet each, in one file">Save All</button><button id="bPrint">Print</button>
+   <span id="pinfo"></span><span class="range" id="range">- To -</span>
+  </div>
+  <div class="gridw"><table><thead id="hd"></thead><tbody id="bd"></tbody></table><div id="empty" class="empty">Open one or more Kavach .bin log files to begin.</div></div>
+  <div class="pager"><button id="pf" title="First Page">⏮</button><button id="pp" title="Previous Page">◀</button>
+   <span>Page : <input id="pgNo" type="number" min="1" value="1"> / <b id="pgTot">-</b></span>
+   <button id="pn" title="Next Page">▶</button><button id="pl" title="Last Page">⏭</button></div>
+ </section>
+</main>
+<dialog id="dlgSet"><div class="hd">: REPORT SETTINGS</div><div class="bd">
+ <div class="grid2"><label for="sRows">Rows Per Page :</label><input id="sRows" type="number" min="10" max="5000">
+  <label for="sSave">Save Title :</label><input id="sSave"><label for="sPrint">Print Title :</label><input id="sPrint">
+  <label for="sFreeze">Freeze Column Count :</label><input id="sFreeze" type="number" min="0" max="8"></div>
+ <p><b>Show Column</b> <span class="sub">(for the report currently shown)</span></p><div id="sCols"></div>
+</div><div class="ft"><button id="sCancel">Cancel</button><button id="sOk" class="p">Save</button></div></dialog>
+<dialog id="dlgMap"><div class="hd">: COLUMN SETTER</div><div class="bd">
+  <div class="grid2"><input type="hidden" id="mapReport" value="avail"><label for="mapTab">Sheet tab name :</label><input id="mapTab" title="{month} becomes the month of the data, e.g. Nov-2026">
+   <label for="mapNominal">Show direction Nominal as :</label><input id="mapNominal">
+   <label for="mapReverse">Show direction Reverse as :</label><input id="mapReverse"></div>
+  <p><b>Which data goes in which column</b></p>
+  <div class="grid2" id="mapRows"></div>
+  <p id="mapError" class="sub"></p>
+ </div><div class="ft"><button id="mapReset">Default columns</button><button id="mapClose">Close</button><button id="mapSave" class="p">Save</button></div></dialog>
+<dialog id="dlgHelp"><div class="hd">: HELP</div><div class="bd">
+ <p><b>1.</b> Press <b>Database (.mdb)…</b> and pick the <code>KAVACH_STATIONS</code> database of the section you are working on. It supplies the station codes. The report cannot be generated until you do.</p>
+ <p><b>2.</b> Press <b>Log folder…</b> and pick the <code>KAVACH_NMS_LOG</code> folder (it holds one sub-folder per day). Nothing is read yet; use <b>Pick day…</b> or <b>From / To</b> to choose the days.</p>
+ <p><b>3.</b> Optionally pick a <b>Kavach Id/Code</b>, then press <b>Generate</b>. Only the LOCO_POS log files of the selected days are read. Nothing leaves your browser.</p>
+ <p><b>4.</b> <b>Report Name</b> switches between the sheets. <b>Availability Report</b> is one line per trail with its mode changes and brake applications. <b>Operational Availability</b> lists each trail with down time/distance and % availability. <b>Mode Transitions &amp; Failures</b> lists unexpected mode changes (shown as short codes such as FS-SR; LS to OS is left out) and EB/FSB/NSB brake applications. <b>All</b> shows the Operational Availability rows. Abs Loc and times are shown as start - end in one column.</p>
+ <p><b>5.</b> Use the filter button beside a column title to filter or sort it.</p>
+ <p><b>6.</b> <b>Save</b> writes every row of the sheet shown (all pages, current filters) into one sheet. <b>Save All</b> writes all three sheets into one file (.xlsx up to 200,000 rows in total, otherwise one .zip holding a .csv per sheet). <b>Print</b> prints the current page.</p>
+ <p><b>7.</b> <b>Google Sheet:</b> paste the web app URL of your sheet script and its key, pick the log folder with <b>Live folder…</b>. <b>Start</b> sends at once and then every so many minutes, as set in <b>Every … min</b> (20 unless changed); <b>Stop</b> ends it. The Availability Report of the newest day is added to the month tab. <b>Column setter</b> chooses the sheet column for each value and the tab name. Cells in columns you have not chosen are never changed. With one computer per section, choose its <b>Section</b>, use the same sheet URL, key and columns on each, and keep their clocks correct: the sheet joins a loco that appears in the next section within 3 minutes at a close chainage. Keep this page open and the computer awake.</p>
+</div><div class="ft"><button id="hClose" class="p">Close</button></div></dialog>
+<script src="mdb-reader.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+</body></html>
