@@ -223,12 +223,7 @@ function measureDownTime(trail, dir) {
   while (i < trail.length) {
     const mode = normalise(trail[i].mode);
     if (mode === "fullsupervision" || mode === "onsight" || mode === "") {
-      if (mode !== "") atStart = false;
-      i++;
-      continue;
-    }
-    // SB, SR etc. before the first FS or OS of the log is not down time or distance
-    if (atStart) {
+      atStart = false;
       i++;
       continue;
     }
@@ -254,10 +249,11 @@ function measureDownTime(trail, dir) {
     // Section rule: Staff Responsible while reversing at VR is not counted.
     const exempt = mode === "staffresponsible" && station === "VR" && dir.toLowerCase() === "reverse" &&
       !isNaN(hereAbs) && hereAbs >= 57000 && hereAbs <= 59455;
-    if (!exempt) {
+    if ((!atStart || mode !== "staffresponsible") && !exempt) {
       downTime += Math.abs(trail[to].secs - trail[from].secs);
       if (!isNaN(fromAbs) && !isNaN(toAbs)) downDistance += Math.abs(toAbs - fromAbs);
     }
+    atStart = false;
     i = regained !== -1 ? regained : trail.length;
   }
   return { downTime, downDistance };
@@ -371,7 +367,8 @@ function findFailures(rows, loco, dir, timeLabel) {
       from === "posttrip" ||
       from === "staffresponsible" ||
       (normalise(previous) === "limitedsupervision" && normalise(mode) === "onsight");
-    if (!expected) add("Mode Change", i, end, previous, mode);
+    // the mode a log opens in is not a mode degradation
+    if (!expected && !isFirst) add("Mode Change", i, end, previous, mode);
   }
 
   const brakeOf = r => String(r.brake || "").trim().toUpperCase();
@@ -845,8 +842,7 @@ function startUI() {
         last.modes.push(f.mode);
         last.end = f.mode;
       } else {
-        const from = f.from === "Start of Log" ? "" : f.from; // not wanted in the sheet
-        chains.push({ station: f.station, abs: f.abs, end: f.mode, modes: from ? [from, f.mode] : [f.mode] });
+        chains.push({ station: f.station, abs: f.abs, end: f.mode, modes: f.from ? [f.from, f.mode] : [f.mode] });
       }
     }
     return chains;
